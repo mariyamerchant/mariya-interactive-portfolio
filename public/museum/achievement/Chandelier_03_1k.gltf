@@ -1,0 +1,293 @@
+{
+  "asset": {
+    "generator": "Khronos glTF Blender I/O v1.6.16",
+    "version": "2.0"
+  },
+  "extensionsUsed": [
+    "KHR_materials_transmission"
+  ],
+  "scene": 0,
+  "scenes": [
+    {
+      "name": "Scene",
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "mesh": 0,
+      "name": "Chandelier_03"
+    }
+  ],
+  "materials": [
+    {
+      "doubleSided": true,
+      "name": "Chandelier_03",
+      "normalTexture": {
+        "index": 0
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 1
+        },
+        "metallicRoughnessTexture": {
+          "index": 2
+        }
+      }
+    },
+    {
+      "alphaMode": "BLEND",
+      "doubleSided": true,
+      "extensions": {
+        "KHR_materials_transmission": {
+          "transmissionFactor": 0.699999988079071
+        }
+      },
+      "name": "Chandelier_03_glass",
+      "normalTexture": {
+        "index": 3
+      },
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.1715972125530243,
+          0.1715972125530243,
+          0.1715972125530243,
+          1
+        ],
+        "baseColorTexture": {
+          "index": 4
+        },
+        "metallicRoughnessTexture": {
+          "index": 5
+        }
+      }
+    }
+  ],
+  "meshes": [
+    {
+      "name": "Bogate_s_Beatrix_285x18_Strotskis_cristal_A_001.000",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 1,
+            "NORMAL": 2,
+            "TEXCOORD_0": 3
+          },
+          "indices": 0,
+          "material": 0
+        },
+        {
+          "attributes": {
+            "POSITION": 5,
+            "NORMAL": 6,
+            "TEXCOORD_0": 7
+          },
+          "indices": 4,
+          "material": 1
+        }
+      ]
+    }
+  ],
+  "textures": [
+    {
+      "sampler": 0,
+      "source": 0
+    },
+    {
+      "sampler": 0,
+      "source": 1
+    },
+    {
+      "sampler": 0,
+      "source": 2
+    },
+    {
+      "sampler": 0,
+      "source": 0
+    },
+    {
+      "sampler": 0,
+      "source": 3
+    },
+    {
+      "sampler": 0,
+      "source": 2
+    }
+  ],
+  "images": [
+    {
+      "mimeType": "image/jpeg",
+      "name": "Chandelier_03_nor_gl",
+      "uri": "textures/Chandelier_03_nor_gl_1k.jpg"
+    },
+    {
+      "mimeType": "image/jpeg",
+      "name": "Chandelier_03_diff",
+      "uri": "textures/Chandelier_03_diff_1k.jpg"
+    },
+    {
+      "mimeType": "image/jpeg",
+      "name": "Chandelier_03_metallic-Chandelier_03_roughness",
+      "uri": "textures/Chandelier_03_arm_1k.jpg"
+    },
+    {
+      "mimeType": "image/jpeg",
+      "name": "Chandelier_03_opacity.png",
+      "uri": "textures/Chandelier_03_opacity_1k.jpg"
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5123,
+      "count": 31272,
+      "type": "SCALAR",
+      "min": [
+        0
+      ],
+      "max": [
+        7628
+      ],
+      "byteOffset": 0
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 7629,
+      "max": [
+        0.36036768555641174,
+        2.620494115035399e-7,
+        0.37204569578170776
+      ],
+      "min": [
+        -0.3571021854877472,
+        -1.040645718574524,
+        -0.3648392856121063
+      ],
+      "type": "VEC3",
+      "byteOffset": 0
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 7629,
+      "type": "VEC3",
+      "byteOffset": 0
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5126,
+      "count": 7629,
+      "type": "VEC2",
+      "byteOffset": 0
+    },
+    {
+      "bufferView": 4,
+      "componentType": 5123,
+      "count": 5640,
+      "type": "SCALAR",
+      "min": [
+        0
+      ],
+      "max": [
+        1444
+      ],
+      "byteOffset": 0
+    },
+    {
+      "bufferView": 5,
+      "componentType": 5126,
+      "count": 1445,
+      "max": [
+        0.39151731133461,
+        -0.6956191062927246,
+        0.39645645022392273
+      ],
+      "min": [
+        -0.3889097571372986,
+        -0.8131197690963745,
+        -0.3887926936149597
+      ],
+      "type": "VEC3",
+      "byteOffset": 0
+    },
+    {
+      "bufferView": 6,
+      "componentType": 5126,
+      "count": 1445,
+      "type": "VEC3",
+      "byteOffset": 0
+    },
+    {
+      "bufferView": 7,
+      "componentType": 5126,
+      "count": 1445,
+      "type": "VEC2",
+      "byteOffset": 0
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteOffset": 0,
+      "byteLength": 62544,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 62544,
+      "byteLength": 91548,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 154092,
+      "byteLength": 91548,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 245640,
+      "byteLength": 61032,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 306672,
+      "byteLength": 11280,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 317952,
+      "byteLength": 17340,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 335292,
+      "byteLength": 17340,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 352632,
+      "byteLength": 11560,
+      "target": 34962
+    }
+  ],
+  "samplers": [
+    {
+      "magFilter": 9729,
+      "minFilter": 9987
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 364192,
+      "uri": "Chandelier_03.bin"
+    }
+  ]
+}

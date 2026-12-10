@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    "museum-checkpoint/**",
+    "portfolio-motion-proof/**",
+    "recovery/**",
   ]),
 ]);
 

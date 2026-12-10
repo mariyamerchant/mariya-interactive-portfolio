@@ -1,0 +1,105 @@
+﻿.portfolio {
+  --burgundy: #6a2937;
+  --gold: #a27c43;
+  --cream: #f7f0e3;
+  --ink: #291b17;
+  min-height: 100svh;
+  background: var(--cream);
+  color: var(--ink);
+  font: 1.02rem/1.62 Georgia, serif;
+}
+.skip {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  z-index: 5;
+  padding: .55rem 1rem;
+  color: var(--ink);
+  background: var(--cream);
+  transform: translateY(-200%);
+}
+.skip:focus { transform: none; }
+.hero {
+  background: radial-gradient(ellipse at 82% 14%, #54282c, transparent 60%), #271918;
+  padding: clamp(1.7rem, 6vw, 4.5rem) max(5vw, calc((100% - 72rem) / 2));
+  border-bottom: 4px double #ba9860;
+  color: #fff3df;
+}
+.identity { display: flex; align-items: center; gap: .85rem; }
+.seal {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  aspect-ratio: 1;
+  border: 3px double #dec08b;
+  border-radius: 50%;
+  color: #f0d7a8;
+}
+.eyebrow {
+  font: 600 .74rem/1.4 system-ui, sans-serif;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+.hero .eyebrow { color: #e3bf88; }
+.hero h1 { font-size: clamp(2.25rem, 6.6vw, 4.9rem); line-height: 1.03; margin: .75rem 0; }
+.introduction { max-width: 50ch; color: #f2ddc4; }
+.actions { display: flex; flex-wrap: wrap; gap: .65rem; margin-top: 1.25rem; }
+.actions a {
+  display: inline-block;
+  border: 1px solid #bf9b61;
+  padding: .48rem .8rem;
+  background: #371c21;
+  color: #fff1d6;
+}
+.actions a:first-child { background: #ebce9b; color: #281a15; }
+.portfolio a:focus-visible { outline: 2px solid #b37d2e; outline-offset: 4px; }
+.body { width: min(90%, 72rem); margin-inline: auto; display: grid; grid-template-columns: minmax(10rem, 15rem) 1fr; gap: clamp(1.6rem, 4vw, 4rem); padding-block: clamp(1.4rem, 5vw, 3.4rem); }
+.directory { align-self: start; position: sticky; top: 1rem; border-left: 3px double #bd9a65; padding-inline: 1rem; }
+.directory p { font-size: 1.04rem; color: var(--burgundy); font-weight: bold; }
+.directory ul { list-style: none; padding: 0; margin: .35rem 0 1rem; }
+.directory a { display: inline-block; padding-block: .13rem; }
+.directory a:hover, .links a:hover, .tourLink:hover { text-decoration-thickness: 2px; }
+.content { min-width: 0; }
+.hall + .hall { margin-top: 2.4rem; }
+.hall h2 { color: var(--burgundy); border-bottom: 3px double #ad8c57; padding-bottom: .5rem; }
+.gallery { margin-top: 1.4rem; scroll-margin-top: 1rem; }
+.gallery h3 { font-size: clamp(1.5rem, 3vw, 2rem); }
+.catalog { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem 1rem; margin-top: .6rem; }
+.catalog article { border-top: 1px solid #c4a77a; padding: .7rem .72rem .85rem; background: #fffbf3; overflow-wrap: anywhere; }
+.catalog h4 { font-size: 1.15rem; line-height: 1.24; margin-bottom: .29rem; }
+.catalog p + p { margin-top: .34rem; }
+.category { color: #67482c; font: 600 .69rem/1.4 system-ui, sans-serif; letter-spacing: .06em; }
+.copy { white-space: pre-line; }
+.links, .tourLink { color: var(--burgundy); }
+.links { margin: .38rem 0 0; padding-inline-start: 1.1rem; }
+.links a, .tourLink { text-decoration: underline; text-underline-offset: .16em; }
+.tourLink { display: inline-block; margin-top: .35rem; }
+@media (max-width: 767px) {
+  .body { grid-template-columns: 1fr; gap: 1.1rem; }
+  .directory { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; position: static; }
+  .directory ul { margin-bottom: 0; }
+}
+@media (max-width: 510px) {
+  .catalog { grid-template-columns: 1fr; }
+}
+@page { size: A4; margin: 16mm 15mm; }
+@media print {
+  :global(body):has(.portfolio) { background: white; }
+  .portfolio { min-height: 0; background: white; color: #261914; font-size: 10pt; line-height: 1.37; print-color-adjust: exact; }
+  .skip, .actions, .directory, .tourLink, .gallery:has([data-tool]) { display: none; }
+  .hero { padding: 10mm 12mm; }
+  .hero h1 { font-size: 31pt; }
+  .hero .eyebrow { font-size: 0; }
+  .hero .eyebrow::after { content: "Selected portfolio"; font-size: 8pt; }
+  .body { display: block; width: 100%; padding-block: 6mm 0; }
+  .hall + .hall { margin-top: 5mm; }
+  .hall h2, .gallery h3, .catalog h4 { break-after: avoid; }
+  .gallery h3 { font-size: 17pt; }
+  .gallery { margin-top: 3.5mm; }
+  .catalog { display: block; margin-top: 1.7mm; }
+  .catalog article { break-inside: avoid; background: white; padding: 1.9mm 0 2.5mm; }
+  .catalog h4 { font-size: 12pt; }
+  .catalog .links { display: flex; gap: 5mm; padding: 0; list-style: none; }
+}
+
+.credential { display: block; max-width: 100%; max-height: 22rem; object-fit: contain; }

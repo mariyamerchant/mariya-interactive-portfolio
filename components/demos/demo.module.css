@@ -1,0 +1,19 @@
+﻿.page { max-width: 68rem; margin: 0 auto; padding: clamp(1rem, 4vw, 3rem); background: #fbf6eb; color: #412632; min-height: 100dvh; }
+.page h1, .page h2 { font-family: Georgia, serif; }
+.page h1 { font-size: clamp(2rem, 6vw, 3.5rem); line-height: 1.08; margin: .45rem 0 1rem; }
+.page h2 { font-size: 1.2rem; }
+.page p { margin: .7rem 0; max-width: 72ch; }
+.page button, .page select { padding: .55rem; font: inherit; border: 1px solid #997347; border-radius: .25rem; background: #fff9ee; color: #502a3a; }
+.page button { cursor: pointer; }
+.page button[aria-pressed=true] { background: #592b3a; color: #fff5e3; }
+.eyebrow { color: #795529; font-size: .87rem; font-weight: 700; }
+.links, .filters { display: flex; flex-wrap: wrap; gap: .8rem 1.2rem; margin-block: .85rem; }
+.links a { color: #652e45; text-decoration: underline; }
+.filters label { display: grid; gap: .3rem; min-width: min(100%, 9rem); }
+.cards, .bars { list-style: none; padding: 0; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .7rem; }
+.cards > li { border: 1px solid #d9c19e; padding: .7rem .9rem; background: #fffaf1; }
+.cards li li { overflow-wrap: anywhere; }
+.columns { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
+.bars > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .2rem .45rem; margin-block: .55rem; }
+.bars meter { width: 100%; grid-column: 1 / -1; accent-color: #8e6244; }
