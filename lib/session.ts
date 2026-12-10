@@ -4,8 +4,8 @@ import { createSupabaseServerClient } from "./supabase/server";
 
 export type Session = { userId: string; role: "member" | "admin" };
 
-export async function readSession(): Promise<Session | null> {
-  const supabase = await createSupabaseServerClient();
+export async function readSession(writeCookies = false): Promise<Session | null> {
+  const supabase = await createSupabaseServerClient(writeCookies);
   const { data: { user }, error } = await supabase.auth.getUser();
 
   if (error || !user) return null;

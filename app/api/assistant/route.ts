@@ -2,6 +2,7 @@ import { issueSpeechTicket } from "@/lib/premium-speech";
 import { getPublishedPortfolioContent } from "@/lib/portfolio-content";
 import { museumExhibits } from "@/components/museum/content";
 import { assistantLimits } from "@/lib/assistant-limits";
+import { canUseAssistant } from "@/lib/assistant-access";
 import { rooms } from "@/components/museum/layout";
 import { knowledgeRoom } from "@/lib/curator-exploration";
 import type { CuratorEvent, CuratorLocation, CuratorReply } from "@/lib/curator-contract";
@@ -142,6 +143,9 @@ export async function POST(request: Request) {
   }
   if (request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") {
     return reply({ error: "Send the question as JSON." }, 415);
+  }
+  if (!(await canUseAssistant())) {
+    return reply({ error: "Sign in with an authorized Portfolio Studio account to use hosted AI." }, 403);
   }
 
   const now = Date.now();

@@ -1,5 +1,6 @@
 ﻿import { createHash } from "node:crypto";
 import { assistantLimits } from "@/lib/assistant-limits";
+import { canUseAssistant } from "@/lib/assistant-access";
 import { configuredSpeechModel, speechPreview, validSpeechTicket } from "@/lib/premium-speech";
 
 const speakingStyle = "Speak with a natural American English accent. Sound intelligent, confident, sophisticated and articulate. Maintain a warm conversational tone with natural pauses, clear pronunciation and a composed pace. Avoid robotic delivery or exaggerated excitement.";
@@ -52,6 +53,7 @@ export async function POST(request: Request) {
   if (request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") {
     return error("Send a JSON speech request.", 415);
   }
+  if (!(await canUseAssistant())) return error("Sign in with an authorized Portfolio Studio account to use hosted AI.", 403);
   const signal = AbortSignal.any([request.signal, AbortSignal.timeout(25_000)]);
   let body: unknown;
   try { body = await parse(request, signal); } catch { return error("Invalid speech request.", 400); }
