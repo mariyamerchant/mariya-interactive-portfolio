@@ -17,3 +17,9 @@
 .columns { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
 .bars > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .2rem .45rem; margin-block: .55rem; }
 .bars meter { width: 100%; grid-column: 1 / -1; accent-color: #8e6244; }
+
+.page > img {
+  display: block;
+  width: min(100%, 60rem);
+  height: auto;
+}

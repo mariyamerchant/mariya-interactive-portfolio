@@ -77,7 +77,8 @@ export function renderPortfolioPdf(content: PortfolioContent) {
     }
     section("Education", exhibits.filter(item => item.id.startsWith("education-")));
     section("Skills and Tools", exhibits.filter(item => item.room === "technology"), true);
-    section("Projects", exhibits.filter(item => item.room === "innovation"));
+    section("Projects", exhibits.filter(item => item.room === "innovation" && !item.experience));
+    section("Professional Journey", exhibits.filter(item => item.experience));
     section("Certifications", exhibits.filter(item => item.room === "achievement"), true);
     const writing = exhibits.filter(item => item.room === "literature");
     section("Research", writing.filter(item => item.group !== "Published articles"), true);

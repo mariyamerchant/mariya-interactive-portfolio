@@ -1,4 +1,4 @@
-import { contactChannels, profileUrl, projects, skills } from "./portfolio";
+import { contactChannels, profileUrl, skills } from "./portfolio";
 
 export const portfolioDefaults = {
   profile: {
@@ -9,8 +9,8 @@ export const portfolioDefaults = {
     linkedin_url: profileUrl,
     medium_url: contactChannels.find(({ name }) => name === "Medium")?.href,
   },
-  projects: projects.map(({ slug, title, summary, tools }, sort_order) =>
-    ({ id: slug, slug, title, summary, technology_stack: tools, sort_order })),
+  // Project visibility comes from published Studio records.
+  projects: [],
   skills: skills.map(({ id, label, description }, sort_order) =>
     ({ id, slug: id, name: label, description, icon: id, sort_order })),
   education: [
@@ -30,5 +30,7 @@ export const portfolioDefaults = {
     { id: "research", title: "Ongoing research", kind: "ongoing", description: "Research interests include AI, human decision-making and digital identity.", sort_order: 2 },
   ],
   portfolio_links: [],
-  project_skills: projects.flatMap((project) => project.skills.map((skill_id) => ({ project_id: project.slug, skill_id }))),
+  experience: [],
+  experienceAvailable: false,
+  project_skills: [],
 };

@@ -25,7 +25,7 @@ export type ContentRow = {
   published_at?: string | null;
 } & Record<string, string | string[] | number | null | undefined>;
 
-export type Collection = "projects" | "skills" | "education" | "certifications" | "research_entries" | "portfolio_links";
+export type Collection = "projects" | "skills" | "education" | "certifications" | "research_entries" | "portfolio_links" | "experience";
 type ProjectSkill = { project_id: string; skill_id: string };
 
 export const portfolioCacheTag = "public-portfolio";
@@ -65,9 +65,17 @@ export async function readStudioContent(client: SupabaseClient, source: "Studio"
   if (!data) return { status: "unconfigured" } as const;
   if (!data.profile) return { status: "profile-unavailable" } as const;
   const { projects: embeddedProjects, skills, education, certifications, research_entries, portfolio_links, ...profile } =
-    data.profile as unknown as Profile & Record<Exclude<Collection, "projects">, ContentRow[]> & {
+    data.profile as unknown as Profile & Record<Exclude<Collection, "projects" | "experience">, ContentRow[]> & {
       projects: (ContentRow & { project_skills: ProjectSkill[] })[];
     };
+  // Read separately so an unapplied migration cannot hide existing portfolio records.
+  const experienceResult = await client.from("experience").select(
+    "id, organization, role, employment_type, started_on, ended_on, description, responsibilities, technology_stack, thumbnail_url, sort_order, published_at",
+  ).eq("profile_id", profile.id!);
+  const experienceAvailable = !experienceResult.error;
+  if (experienceResult.error && !["PGRST205", "42P01"].includes(experienceResult.error.code)) {
+    logPortfolioReadError(source, experienceResult.status, experienceResult.error);
+  }
   const projectSkills: ProjectSkill[] = [];
   const projects = embeddedProjects.map(({ project_skills, ...project }) => {
     projectSkills.push(...project_skills);
@@ -78,7 +86,8 @@ export async function readStudioContent(client: SupabaseClient, source: "Studio"
   return {
     status: "ready",
     content: { profile, projects: sort(projects), skills: sort(skills), education: sort(education),
-      certifications: sort(certifications), research_entries: sort(research_entries), portfolio_links: sort(portfolio_links), project_skills: projectSkills },
+      certifications: sort(certifications), research_entries: sort(research_entries), portfolio_links: sort(portfolio_links),
+      experience: sort(experienceResult.data ?? []), experienceAvailable, project_skills: projectSkills },
   } as const;
 }
 

@@ -1,7 +1,6 @@
 ﻿"use client";
 
 import { useEffect, useRef, useState } from "react";
-import { usePremiumVoice } from "./premium-voice";
 import styles from "./museum.module.css";
 
 type Recognition = {
@@ -34,10 +33,8 @@ const recognitionErrors: Record<string, string> = {
   "language-not-supported": "English speech input is unavailable on this device. You can still type.",
 };
 
-export function CuratorVoice({ answer, ticket, premium, pending, onDictate }: {
+export function CuratorVoice({ answer, pending, onDictate }: {
   answer?: string;
-  ticket?: string;
-  premium: boolean;
   pending: boolean;
   onDictate: (text: string) => void;
 }) {
@@ -47,23 +44,30 @@ export function CuratorVoice({ answer, ticket, premium, pending, onDictate }: {
   const canSpeak = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
   const listening = useRef<Recognition | null>(null);
   const playing = useRef<SpeechSynthesisUtterance | null>(null);
+  const voices = useRef<SpeechSynthesisVoice[]>([]);
   const timer = useRef<number | undefined>(undefined);
   const [capture, setCapture] = useState<"idle" | "starting" | "listening" | "stopping">("idle");
   const [speaking, setSpeaking] = useState(false);
   const [muted, setMuted] = useState(false);
   const [message, setMessage] = useState("");
-  const player = usePremiumVoice(setMessage);
 
-  useEffect(() => () => {
-    window.clearTimeout(timer.current);
-    const input = listening.current;
-    listening.current = null;
-    if (input) input.abort();
-    if (playing.current) {
-      playing.current = null;
-      window.speechSynthesis.cancel();
-    }
-  }, []);
+  useEffect(() => {
+    const synthesis = canSpeak ? window.speechSynthesis : undefined;
+    const refreshVoices = () => { voices.current = synthesis?.getVoices() ?? []; };
+    synthesis?.addEventListener("voiceschanged", refreshVoices);
+    refreshVoices();
+    return () => {
+      synthesis?.removeEventListener("voiceschanged", refreshVoices);
+      window.clearTimeout(timer.current);
+      const input = listening.current;
+      listening.current = null;
+      if (input) input.abort();
+      if (playing.current) {
+        playing.current = null;
+        window.speechSynthesis.cancel();
+      }
+    };
+  }, [canSpeak]);
 
   function stopPlayback() {
     if (!playing.current) return;
@@ -84,7 +88,6 @@ export function CuratorVoice({ answer, ticket, premium, pending, onDictate }: {
   function startDictation() {
     if (!Recognition || !canListen || listening.current || pending) return;
     stopPlayback();
-    player.stop();
     try {
       const active = new Recognition();
       listening.current = active;
@@ -140,9 +143,17 @@ export function CuratorVoice({ answer, ticket, premium, pending, onDictate }: {
 
   function readAnswer() {
     if (!canSpeak || !answer || muted || listening.current || playing.current) return;
-    player.stop();
     const speech = new SpeechSynthesisUtterance(answer);
-    speech.lang = "en-US";
+    const latest = window.speechSynthesis.getVoices();
+    const available = latest.length ? latest : voices.current;
+    const british = available.filter(voice => /^en[-_]GB$/i.test(voice.lang));
+    const preferred = british.find(voice => /female|serena|susan|kate|libby|sonia|hazel|martha|stephanie/i.test(voice.name))
+      ?? british[0] ?? available.find(voice => /^en/i.test(voice.lang) && voice.default)
+      ?? available.find(voice => /^en/i.test(voice.lang));
+    if (preferred) speech.voice = preferred;
+    speech.lang = preferred?.lang ?? "en-GB";
+    speech.rate = 0.90;
+    speech.pitch = 0.95;
     playing.current = speech;
     setSpeaking(true);
     setMessage("");
@@ -173,33 +184,12 @@ export function CuratorVoice({ answer, ticket, premium, pending, onDictate }: {
         </button>
         {speaking && <button type="button" onClick={stopPlayback}>Stop playback</button>}
       </>}
-      {(canSpeak || premium) && <button type="button" aria-pressed={muted} onClick={() => {
+      {canSpeak && <button type="button" aria-pressed={muted} onClick={() => {
         stopPlayback();
-        player.stop();
         setMuted(value => !value);
       }}>Mute voice</button>}
     </div>
-    <details className={styles.voiceOptions}>
-      <summary>Premium AI voice</summary>
-      <p className={styles.voiceStatus}>Premium speech is AI-generated. {!premium && "Premium playback is currently disabled."}</p>
-      <div className={styles.suggestions}>
-        <label>Voice <select value={player.voice} onChange={event => player.select(event.target.value === "onyx" ? "onyx" : "nova")}>
-          <option value="onyx">Onyx</option><option value="nova">Nova</option>
-        </select></label>
-        <button type="button" disabled={!premium || muted || capture !== "idle" || player.state === "loading"}
-          onClick={() => { stopPlayback(); void player.play({ preview: true }); }}>Preview voice</button>
-        <button type="button" disabled={!premium || !answer || !ticket || muted || capture !== "idle" || player.state === "loading"}
-          onClick={() => { if (answer && ticket) { stopPlayback(); void player.play({ text: answer, ticket }); } }}>Play premium answer</button>
-        {(player.state === "playing" || player.state === "paused") && <button type="button"
-          onClick={player.pauseOrResume}>{player.state === "playing" ? "Pause playback" : "Resume playback"}</button>}
-        {player.state !== "idle" && <button type="button" onClick={player.stop}>
-          {player.state === "loading" ? "Cancel audio" : "Stop premium playback"}
-        </button>}
-      </div>
-    </details>
-    <p className={styles.voiceStatus} role="status">{message || (!canListen
-      ? "Microphone input is unavailable here. You can still type."
-      : !canSpeak ? "Spoken playback is unavailable in this browser." : "")}</p>
+    {message && <p className={styles.voiceStatus} role="status">{message}</p>}
     {canListen && <p className={styles.voiceStatus}>Your browser may use its online speech service for dictation.</p>}
   </div>;
 }

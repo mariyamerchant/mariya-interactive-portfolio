@@ -6,7 +6,6 @@ import { QuickPortfolio } from "@/components/museum/quick-portfolio";
 import { museumExhibits } from "@/components/museum/content";
 import { rooms } from "@/components/museum/layout";
 import { getPortfolioSnapshot } from "@/lib/portfolio-content";
-import { premiumSpeechEnabled } from "@/lib/premium-speech";
 import styles from "@/components/museum/museum.module.css";
 
 export const metadata = { title: "The Mariya Merchant Museum" };
@@ -23,7 +22,7 @@ async function Collection({ searchParams }: Pick<PageProps<"/">, "searchParams">
     : undefined;
   const name = content.profile.display_name;
   return <MuseumEntry name={name} exhibits={exhibits} gallery={gallery} selected={guided ? undefined : selected} guided={guided} published={published}
-    personalizedAvatar={process.env.MUSEUM_PERSONALIZED_AVATAR === "1"} premiumVoice={premiumSpeechEnabled()} forceTour={query.view === "3d"}>
+    personalizedAvatar={process.env.MUSEUM_PERSONALIZED_AVATAR === "1"} forceTour={query.view === "3d"}>
     <QuickPortfolio name={name} exhibits={exhibits} gallery={gallery} published={published} />
   </MuseumEntry>;
 }

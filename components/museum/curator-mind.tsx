@@ -5,7 +5,6 @@ import { assistantLimits } from "@/lib/assistant-limits";
 import type { CuratorEvent, CuratorLocation, CuratorPlan, CuratorReply, CuratorStage, CuratorTurn } from "@/lib/curator-contract";
 import { curatedTours, knowledgeRoom, locationQuestions, type CuratedTourId } from "@/lib/curator-exploration";
 import type { Exhibit, RoomId } from "./layout";
-import { ProjectSearchEntry } from "./project-search-entry";
 import { JobMatcherEntry } from "./job-matcher-entry";
 import { CuratorVoice } from "./curator-voice";
 import { KnowledgeMap } from "./knowledge-map";
@@ -45,7 +44,7 @@ async function readReply(response: Response, onStage: (event: Extract<CuratorEve
   return result ?? { error: "The curator?s response was interrupted." };
 }
 
-export function CuratorMind({ open, onClose, location, nearest, guideStatus, canTour, onTour, onCategory, onStopGuide, onPlan, onEvidence, onMatchEvidence, onVisitProjects, exhibits, published, premiumVoice }: {
+export function CuratorMind({ open, onClose, location, nearest, guideStatus, canTour, onTour, onCategory, onStopGuide, onPlan, onEvidence, onMatchEvidence, exhibits, published }: {
   open: boolean;
   onClose: () => void;
   location: CuratorLocation;
@@ -58,10 +57,8 @@ export function CuratorMind({ open, onClose, location, nearest, guideStatus, can
   onPlan: (plan: CuratorPlan) => void;
   onEvidence: (id: string) => void;
   onMatchEvidence: (id: string) => void;
-  onVisitProjects: (ids: string[], inspect: boolean) => void;
   exhibits: Exhibit[];
   published: boolean;
-  premiumVoice: boolean;
 }) {
   const [history, setHistory] = useState<(CuratorTurn & { filter?: CuratorPlan["filter"] })[]>([]);
   const [question, setQuestion] = useState("");
@@ -115,7 +112,7 @@ export function CuratorMind({ open, onClose, location, nearest, guideStatus, can
       if (controller.signal.aborted) return;
       setCategories(result.categories ?? []);
       setHistory(turns => [...turns, {
-        question: text, answer: result.answer, speechTicket: result.speechTicket, evidence: result.evidence, filter: result.plan.filter,
+        question: text, answer: result.answer, evidence: result.evidence, filter: result.plan.filter,
       }].slice(-12));
       setQuestion("");
       onPlan(result.plan);
@@ -150,7 +147,6 @@ export function CuratorMind({ open, onClose, location, nearest, guideStatus, can
     <KnowledgeMap relevant={categories} current={knowledgeRoom(location.room, location.exhibitId)}
       destination={guideStatus.room} onNavigate={onCategory} />
     <JobMatcherEntry exhibits={exhibits} published={published} onEvidence={onMatchEvidence} />
-    <ProjectSearchEntry exhibits={exhibits} published={published} onVisit={onVisitProjects} />
     <details className={styles.tourOptions}>
       <summary>Guided tours</summary>
       <div className={styles.suggestions}>{Object.entries(curatedTours).map(([id, tour]) =>
@@ -180,7 +176,7 @@ export function CuratorMind({ open, onClose, location, nearest, guideStatus, can
         <button type="submit" disabled={pending || !question.trim()}>Send question</button>
         {pending && <button type="button" onClick={() => request.current?.abort()}>Cancel request</button>}
       </div>
-      {open && <CuratorVoice answer={history.at(-1)?.answer} ticket={history.at(-1)?.speechTicket} premium={premiumVoice} pending={pending} onDictate={text => {
+      {open && <CuratorVoice answer={history.at(-1)?.answer} pending={pending} onDictate={text => {
         setQuestion(current => [current.trimEnd(), text].filter(Boolean).join(" ").slice(0, assistantLimits.question));
         field.current?.focus({ preventScroll: true });
       }} />}

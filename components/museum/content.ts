@@ -49,7 +49,18 @@ export function museumExhibits(content: PortfolioContent): Exhibit[] {
       sections: [{ title: "Technologies", items: project.tools }, { title: "Features", items: project.features ?? [] }],
       links: [...link(project.repository ? "View Source" : "View Demo Source",
         project.repository ?? (isDemoSlug(project.slug) ? "/demos/" + project.slug + "/source" : undefined)), ...link("Live Demo", isDemoSlug(project.slug) ? "/demos/" + project.slug : project.demo),
+        ...link("Project walkthrough", project.slug === "talentbridge-recruitment-management-system" && !project.demo ? "/demos/" + project.slug : undefined),
         ...link("Open original demo", isDemoSlug(project.slug) ? project.demo : undefined)],
+    })),
+    ...content.experience.map((row): Exhibit => ({
+      id: "experience-" + row.id, room: "innovation", title: field(row, "role"), group: "Professional Journey",
+      summary: field(row, "organization"), copy: field(row, "description"), image: publicImage(field(row, "thumbnail_url")),
+      facts: [field(row, "employment_type"), field(row, "started_on") + " \u2013 " + (field(row, "ended_on") || "Present")],
+      experience: { startedOn: field(row, "started_on"), endedOn: field(row, "ended_on") || undefined },
+      sections: [
+        { title: "Responsibilities", items: Array.isArray(row.responsibilities) ? row.responsibilities : [] },
+        { title: "Technologies", items: Array.isArray(row.technology_stack) ? row.technology_stack : [] },
+      ],
     })),
     ...[...content.certifications].sort((a, b) => field(a, "issuer").localeCompare(field(b, "issuer")) || a.sort_order - b.sort_order).map((row): Exhibit => ({
       id: "certificate-" + row.id, room: "achievement", title: field(row, "title"),

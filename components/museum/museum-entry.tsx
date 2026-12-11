@@ -15,7 +15,7 @@ function subscribe(onChange: () => void) {
   return () => media.removeEventListener("change", onChange);
 }
 
-export function MuseumEntry({ children, name, exhibits, gallery, selected, guided, published, forceTour, personalizedAvatar, premiumVoice }: {
+export function MuseumEntry({ children, name, exhibits, gallery, selected, guided, published, forceTour, personalizedAvatar }: {
   children: ReactNode;
   name: string;
   exhibits: Exhibit[];
@@ -25,7 +25,6 @@ export function MuseumEntry({ children, name, exhibits, gallery, selected, guide
   published: boolean;
   forceTour: boolean;
   personalizedAvatar: boolean;
-  premiumVoice: boolean;
 }) {
   usePortfolioRefresh();
   const contentKey = JSON.stringify(exhibits);
@@ -38,5 +37,5 @@ export function MuseumEntry({ children, name, exhibits, gallery, selected, guide
     const target = selected ? "quick-" + selected.id : "gallery-" + gallery;
     document.getElementById(target)?.scrollIntoView({ behavior: "instant" });
   }, [showQuick, gallery, selected]);
-  return showQuick ? children : <Museum name={name} exhibits={catalogue} gallery={gallery} selected={selected} guided={guided} published={published} personalizedAvatar={personalizedAvatar} premiumVoice={premiumVoice} />;
+  return showQuick ? children : <Museum name={name} exhibits={catalogue} gallery={gallery} selected={selected} guided={guided} published={published} personalizedAvatar={personalizedAvatar} />;
 }

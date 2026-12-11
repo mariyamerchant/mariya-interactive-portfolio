@@ -13,7 +13,8 @@ type DemoPageProps = { params: Promise<{ slug: string }> };
 async function PublishedDemo({ params }: DemoPageProps) {
   await connection();
   const { slug } = await params;
-  if (!isDemoSlug(slug)) notFound();
+  const isTalentBridge = slug === "talentbridge-recruitment-management-system";
+  if (!isDemoSlug(slug) && !isTalentBridge) notFound();
   const content = await getPublishedPortfolioContent();
   if (!content) return <main className={styles.page}>
     <Link href="/quick#gallery-innovation">Back to projects</Link>
@@ -21,6 +22,20 @@ async function PublishedDemo({ params }: DemoPageProps) {
   </main>;
   const project = portfolioProjects(content).find(item => item.slug === slug);
   if (!project) notFound();
+  if (isTalentBridge) return <main className={styles.page}>
+    <nav className={styles.links} aria-label="Project navigation">
+      <Link href={"/quick#quick-project-" + project.slug}>Back to portfolio</Link>
+      {project.repository && <a href={project.repository}>View Source and local setup</a>}
+      {project.demo && <a href={project.demo}>Open live demo</a>}
+    </nav>
+    <p className={styles.eyebrow}>Project walkthrough</p>
+    <h1>{project.title}</h1>
+    {project.thumbnail &&
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src={project.thumbnail} alt="TalentBridge application screenshot" decoding="async" referrerPolicy="no-referrer" />}
+    <p>{project.description || project.summary}</p>
+    {!!project.features?.length && <ul>{project.features.map(feature => <li key={feature}>{feature}</li>)}</ul>}
+  </main>;
   const selected = slug === "outfitdiaries" ? { kind: "outfits" as const, records: data.outfits }
     : slug === "netflix-eda" ? { kind: "netflix" as const, records: data.netflix }
     : slug === "obesity-dashboard" ? { kind: "obesity" as const, records: data.obesity }

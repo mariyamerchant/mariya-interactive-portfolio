@@ -127,7 +127,9 @@ export function Studio({ content }: { content: PortfolioContent }) {
           <details className="glass studio-card" key={id}>
             <summary><span className="studio-icon" aria-hidden="true">{icon}</span><span><strong>{title}</strong><small>{description}</small></span></summary>
             <div className="studio-content">
-              <SectionEditor module={id} content={content} />
+              {id === "experience" && !content.experienceAvailable
+                ? <p>Experience is unavailable. Check that the Experience migration has been applied in Supabase.</p>
+                : <SectionEditor module={id} content={content} />}
               {id === "contact" && <section className="studio-links"><h2>Other professional links</h2><SectionEditor module="links" content={content} /></section>}
               {id === "resume" && <p>Use a publicly accessible document URL.</p>}
             </div>

@@ -95,6 +95,48 @@ function titleAtlas(items: { title: string; group: string; paper: boolean }[], c
   };
 }
 
+function recruitmentSculpture() {
+  const group = new T.Group();
+  const gold = new T.MeshStandardMaterial({ color: 0xb08a45, metalness: 0.72, roughness: 0.36 });
+  const bronze = new T.MeshStandardMaterial({ color: 0x593b28, metalness: 0.5, roughness: 0.46 });
+  const ivory = new T.MeshStandardMaterial({ color: 0xf2dfb6, roughness: 0.68 });
+  const dark = new T.MeshStandardMaterial({ color: 0x30231c, roughness: 0.63 });
+  const caseBody = new T.Group();
+  caseBody.position.set(-0.20, 0, -0.09);
+  caseBody.rotation.y = -0.19;
+  addedBox(caseBody, bronze, 0.75, 0.49, 0.27, 0, 0.245, 0);
+  addedBox(caseBody, gold, 0.72, 0.46, 0.045, 0, 0.245, 0.145);
+  addedBox(caseBody, bronze, 0.66, 0.011, 0.008, 0, 0.32, 0.171);
+  for (const x of [-0.23, 0.23]) addedBox(caseBody, bronze, 0.049, 0.072, 0.026, x, 0.31, 0.176);
+  for (const x of [-0.10, 0.10]) addedBox(caseBody, gold, 0.045, 0.09, 0.066, x, 0.52, 0);
+  addedBox(caseBody, gold, 0.24, 0.045, 0.066, 0, 0.565, 0);
+  group.add(caseBody);
+
+  const resume = new T.Group();
+  resume.position.set(0.21, 0.205, 0.145);
+  resume.rotation.set(-0.40, 0.15, -0.16);
+  addedBox(resume, ivory, 0.28, 0.4, 0.014, 0, 0, 0);
+  addedBox(resume, bronze, 0.16, 0.019, 0.003, -0.023, 0.136, 0.009);
+  for (let line = 0; line < 5; line++) {
+    addedBox(resume, dark, line === 4 ? 0.12 : 0.205, 0.008, 0.003, line === 4 ? -0.041 : 0, 0.076 - line * 0.041, 0.009);
+  }
+  group.add(resume);
+
+  const lens = new T.Group();
+  lens.position.set(0.41, 0.30, 0.245);
+  lens.rotation.set(-0.22, 0.14, 0.54);
+  const rim = new T.Mesh(new T.TorusGeometry(0.105, 0.017, 7, 26), gold);
+  lens.add(rim);
+  const glass = new T.Mesh(new T.CircleGeometry(0.099, 26),
+    new T.MeshPhysicalMaterial({ color: 0xdce4d2, transparent: true, opacity: 0.24, roughness: 0.17, depthWrite: false }));
+  lens.add(glass);
+  addedBox(lens, bronze, 0.043, 0.175, 0.041, 0, -0.186, 0);
+  addedBox(lens, gold, 0.048, 0.044, 0.045, 0, -0.12, 0);
+  group.add(lens);
+  batch(group);
+  return group;
+}
+
 export function buildMuseum(scene: T.Scene, exhibits: Exhibit[], manager: T.LoadingManager, software: boolean, invalidate: () => void) {
   const blocks: Rect[] = [];
   const hotspots = new Map<string, Hotspot>();
@@ -127,17 +169,44 @@ export function buildMuseum(scene: T.Scene, exhibits: Exhibit[], manager: T.Load
 
   const bookCovers = new Map<string, T.Group>();
   const catalogue = new Map(rooms.map(({ id }) => [id, wallRecords(exhibits, id)]));
+  const innovation = catalogue.get("innovation") ?? [];
+  const projects = innovation.filter(item => !item.experience);
+  const experience = innovation.filter(item => item.experience);
+  const projectsPerPage = 2, experiencePerPage = 3;
+  const innovationPages = Math.max(1, Math.ceil(projects.length / projectsPerPage), Math.ceil(experience.length / experiencePerPage));
+  const projectSlots = Math.min(projects.length, projectsPerPage);
+  const projectPose = (slot: number) => {
+    const pose = wallPose("innovation", slot, projectSlots);
+    return { ...pose, x: pose.x - 2.68 };
+  };
+  const experiencePose = (slot: number) => ({ x: 0.85 + slot * 1.72, y: 2.1, z: -6.60, angle: 0, width: 1.48, height: 0.89 });
   const addresses = new Map<string, { room: RoomId; index: number }>();
   for (const [room, records] of catalogue) {
+    if (room === "innovation") continue;
     records.forEach(({ id }, index) => addresses.set(id, { room, index: Math.floor(index / wallCapacity[room]) }));
   }
 
-  const projects = catalogue.get("innovation") ?? [];
-  const projectSlots = Math.min(projects.length, wallCapacity.innovation);
+  projects.forEach(({ id }, index) => addresses.set(id, { room: "innovation", index: Math.floor(index / projectsPerPage) }));
+  experience.forEach(({ id }, index) => addresses.set(id, { room: "innovation", index: Math.floor(index / experiencePerPage) }));
+  const wallLabels = titleAtlas([
+    { title: "Projects", group: "", paper: false },
+    { title: "Professional Journey", group: "", paper: false },
+    { title: "Experience exhibits", group: "Awaiting publication", paper: true },
+  ], false);
+  const projectHeading = wallLabels.plane(0, 2.25, 0.62);
+  const experienceHeading = wallLabels.plane(1, 2.65, 0.62);
+  projectHeading.position.set(-2.68, 3.22, -6.57);
+  experienceHeading.position.set(2.57, 3.22, -6.57);
+  world.add(projectHeading, experienceHeading);
+  if (!experience.length) {
+    const empty = wallLabels.plane(2, 1.85, 0.9);
+    empty.position.set(2.57, 2.1, -6.56);
+    world.add(empty);
+  }
   const plinths = new T.Group();
   world.add(plinths);
   for (let index = 0; index < projectSlots; index++) {
-    const { x, y, z } = wallPose("innovation", index, projectSlots);
+    const { x, y, z } = projectPose(index);
     addedBox(plinths, bay.stone, 1.54, 0.92, 0.95, x, y - 0.42, z - 0.50);
     addedBox(plinths, bay.stone, 1.72, 0.11, 1.07, x, y + 0.04, z - 0.50);
     blocks.push({ x, z: z - 0.52, w: 1.67, d: 1.04 });
@@ -153,17 +222,24 @@ export function buildMuseum(scene: T.Scene, exhibits: Exhibit[], manager: T.Load
   };
   projects.forEach((exhibit, index) => {
     const asset = art[exhibit.id];
-    if (!asset) return;
-    const page = Math.floor(index / wallCapacity.innovation);
+    const recruitment = exhibit.id === "project-talentbridge-recruitment-management-system";
+    if (!asset && !recruitment) return;
+    const page = Math.floor(index / projectsPerPage);
     let layer = projectArt.get(page);
     if (!layer) {
       layer = new T.Group();
       projectArt.set(page, layer);
       world.add(layer);
     }
-    const { x, z } = wallPose("innovation", index % wallCapacity.innovation, projectSlots);
-    const [file, y, width, height, depth, angle] = asset;
-    bay.prop(file, x, y, z - 0.48, width, height, depth, angle, layer);
+    const { x, y: plinth, z } = projectPose(index % projectsPerPage);
+    if (recruitment) {
+      const sculpture = recruitmentSculpture();
+      sculpture.position.set(x, plinth + 0.095, z - 0.48);
+      layer.add(sculpture);
+    } else if (asset) {
+      const [file, y, width, height, depth, angle] = asset;
+      bay.prop(file, x, y, z - 0.48, width, height, depth, angle, layer);
+    }
   });
 
   const cleanups = new Map<RoomId, () => void>();
@@ -171,11 +247,13 @@ export function buildMuseum(scene: T.Scene, exhibits: Exhibit[], manager: T.Load
   function showPage(room: RoomId, index: number) {
     const records = catalogue.get(room);
     const capacity = wallCapacity[room];
-    const pages = Math.max(1, Math.ceil((records?.length ?? 0) / capacity));
+    const pages = room === "innovation" ? innovationPages : Math.max(1, Math.ceil((records?.length ?? 0) / capacity));
     if (!records || !Number.isInteger(index) || index < 0 || index >= pages || pageViews[room]?.index === index) return false;
     cleanups.get(room)?.();
 
-    const entries = records.slice(index * capacity, (index + 1) * capacity);
+    const projectEntries = room === "innovation" ? projects.slice(index * projectsPerPage, (index + 1) * projectsPerPage) : [];
+    const entries = room === "innovation" ? [...projectEntries, ...experience.slice(index * experiencePerPage, (index + 1) * experiencePerPage)]
+      : records.slice(index * capacity, (index + 1) * capacity);
     const credentials = room === "achievement";
     const layer = new T.Group();
     const plaques = new T.Group();
@@ -184,17 +262,19 @@ export function buildMuseum(scene: T.Scene, exhibits: Exhibit[], manager: T.Load
     const pictures: Parameters<typeof bay.frames>[0] = [];
     const pageTargets: T.Mesh[] = [];
     const atlas = titleAtlas(entries.map(exhibit => ({
-      title: exhibit.title, group: exhibit.group ?? "", paper: credentials || room === "biography",
+      title: exhibit.title, group: (exhibit.experience ? exhibit.summary : exhibit.group) ?? "", paper: !!exhibit.experience || credentials || room === "biography",
     })), credentials);
 
     for (const [slot, exhibit] of entries.entries()) {
-      const { x, z, y, angle, width, height } = wallPose(room, slot, room === "innovation" ? projectSlots : entries.length);
+      const pedestal = room === "innovation" && !exhibit.experience;
+      const { x, z, y, angle, width, height } = exhibit.experience ? experiencePose(slot - projectEntries.length)
+        : pedestal ? projectPose(slot) : wallPose(room, slot, entries.length);
       const dx = Math.sin(angle), dz = Math.cos(angle);
-      const focus = { x, y: room === "innovation" ? y + 0.74 : y, z, angle };
+      const focus = { x, y: pedestal ? y + 0.74 : y, z, angle };
       hotspots.set(exhibit.id, { id: exhibit.id, title: exhibit.title, room,
         x: x + dx * 0.52, z: z + dz * 0.52, focus });
-      const pick = new T.Mesh(new T.BoxGeometry(width + 0.17, room === "innovation" ? 1.9 : height + 0.13, 0.21), invisible);
-      pick.position.set(x + dx * 0.05, room === "innovation" ? y + 0.42 : y, z + dz * 0.05);
+      const pick = new T.Mesh(new T.BoxGeometry(width + 0.17, pedestal ? 1.9 : height + 0.13, 0.21), invisible);
+      pick.position.set(x + dx * 0.05, pedestal ? y + 0.42 : y, z + dz * 0.05);
       pick.rotation.y = angle;
       pick.userData.hotspot = exhibit.id;
       layer.add(pick);
@@ -225,7 +305,12 @@ export function buildMuseum(scene: T.Scene, exhibits: Exhibit[], manager: T.Load
           label.position.set(0, -0.60, 0.04);
           label.scale.set(0.94, 0.47, 1);
         }
-      } else if (room === "innovation") {
+      } else if (exhibit.experience) {
+        for (const edge of [-1, 1]) {
+          addedBox(stand, bay.brass, width + 0.16, 0.075, 0.08, 0, edge * (height / 2 + 0.035), 0);
+          addedBox(stand, bay.brass, 0.075, height, 0.08, edge * (width / 2 + 0.035), 0, 0);
+        }
+      } else if (pedestal) {
         label.position.set(0, -0.19, 0.071);
         label.scale.y = 0.79;
       }
@@ -277,6 +362,7 @@ export function buildMuseum(scene: T.Scene, exhibits: Exhibit[], manager: T.Load
         for (const material of Array.isArray(item.material) ? item.material : [item.material]) materials.add(material);
       });
       bay.dispose();
+      wallLabels.material.map?.dispose();
       for (const material of materials) material.dispose();
       world.removeFromParent();
     },

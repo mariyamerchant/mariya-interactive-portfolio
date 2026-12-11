@@ -25,7 +25,7 @@ function includesPhrase(text: string, phrase: string) {
 }
 
 export function searchCatalogue(exhibits: Exhibit[]) {
-  const projects = exhibits.filter(item => item.room === "innovation" && !item.tool);
+  const projects = exhibits.filter(item => item.room === "innovation" && !item.tool && !item.experience);
   const terms = [...known];
   const claimed = new Set(known.filter(term => term.field === "tags").flatMap(term => term.aliases));
   for (const project of projects) for (const tag of project.projectSearch?.tags ?? []) {

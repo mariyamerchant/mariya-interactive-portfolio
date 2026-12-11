@@ -34,10 +34,6 @@ export default function JobMatcher({ exhibits, onEvidence }: { exhibits: Exhibit
       setError(problem instanceof Error ? problem.message : "The job description could not be analyzed.");
       return;
     }
-    if (!match.requirements.length) {
-      setError("Include specific skills, responsibilities, or qualifications to compare.");
-      return;
-    }
     setSubmitted(exhibits);
     setResult(match);
   }
@@ -65,39 +61,37 @@ export default function JobMatcher({ exhibits, onEvidence }: { exhibits: Exhibit
     {error && <p role="alert">{error}</p>}
     {result && !currentResult && <p role="status">Portfolio records changed. Analyze again for updated evidence.</p>}
     {currentResult && <section className={styles.results} aria-label="Job description match">
-      <p role="status" className={styles.coverage}><strong>{Math.round(currentResult.coverage * 100)}%</strong> documented requirement coverage</p>
-      <p>{currentResult.documented} of {currentResult.requirements.length} extracted requirements have full portfolio evidence.
-        Partial matches earn no coverage credit.</p>
+      <p role="status" className={styles.coverage}>
+        <strong>{currentResult.coverage === undefined ? "N/A" : Math.round(currentResult.coverage * 100) + "%"}</strong>
+        {" "}documented coverage ({currentResult.documented}/{currentResult.requirements.length})
+      </p>
+      <ul aria-label="Coverage by category">
+        {currentResult.categories.map(({ category, documented, total }) => <li key={category}>
+          {category} <strong>{total ? Math.round(documented / total * 100) + "%" : "N/A"}</strong> {total ? "(" + documented + "/" + total + ")" : ""}
+        </li>)}
+      </ul>
       <h3>Matched skills</h3>
-      <p>{currentResult.matchedSkills.join(" · ") || "No skills found in the published evidence."}</p>
-      <h3>Relevant projects and certifications</h3>
-      {currentResult.relevant.length ? <ul>{currentResult.relevant.map(({ exhibit, cosine }) =>
-        <li key={exhibit.id}>{exhibitLink(exhibit)} <small>{exhibit.room === "achievement" ? "Certification" : "Project"} · cosine {cosine.toFixed(3)}</small></li>)}</ul>
-        : <p>No projects or certifications support the extracted requirements.</p>}
-      {(["Documented", "Partial", "Unverified"] as const).map(status => {
-        const rows = currentResult.requirements.filter(item => item.status === status);
-        return <section key={status}>
-          <h3>{status === "Partial" ? "Partially matched requirements" : status === "Unverified" ? "Missing or unverified requirements" : "Documented requirements"} ({rows.length})</h3>
-          {!!rows.length && <ul className={styles.requirements}>{rows.map(row => <li key={row.text}>
-            <strong>{row.text}</strong>
-            {!!row.unverified.length && <p>Unverified terms: {row.unverified.join(", ")}</p>}
-            {row.qualification && <p>Requested level, scope, or eligibility needs separate verification.</p>}
-            {row.evidence.length ? <ul>{[...new Map(row.evidence.map(entry => [
-              entry.exhibit.id + "\0" + entry.excerpt, entry,
-            ])).values()].map(entry => <li key={entry.exhibit.id + entry.excerpt}>
-              {exhibitLink(entry.exhibit)} <q>{entry.excerpt}</q>
-            </li>)}</ul> : <p>No direct evidence in the published portfolio.</p>}
-          </li>)}</ul>}
+      <p>{currentResult.matchedSkills.join(" · ") || "None documented."}</p>
+      <h3>Missing or unverified skills</h3>
+      <p>{currentResult.missingSkills.join(" · ") || "None listed."}</p>
+      {(["Experience", "Responsibilities"] as const).map(category => {
+        const gaps = currentResult.requirements.filter(row => row.category === category && row.status !== "Documented");
+        return gaps.length > 0 && <section key={category}>
+          <h3>{category === "Experience" ? "Experience gaps" : "Responsibilities to verify"}</h3>
+          <ul>{gaps.map(row => <li key={row.text}>{row.text}{row.status === "Partial" ? " (partial evidence)" : ""}</li>)}</ul>
         </section>;
       })}
+      <h3>Relevant exhibit evidence</h3>
+      {currentResult.relevant.length ? <ul className={styles.requirements}>{currentResult.relevant.map(({ exhibit }) =>
+        <li key={exhibit.id}>{exhibitLink(exhibit)} <q>{currentResult.supporting.get(exhibit.id)?.excerpt}</q></li>)}</ul>
+        : <p>No supporting exhibits found.</p>}
       <details onToggle={event => setExplain(event.currentTarget.open)}>
-        <summary>Why this score?</summary>
+        <summary>Advanced Analysis</summary>
         {explain && <>
-          <p>Coverage counts fully evidenced clauses after splitting the pasted text into requirements.
-            Adjacent concepts and qualifying experience can require separate evidence.</p>
+          <p>Coverage counts fully documented requirements. Qualifying experience and proficiency require separate evidence.</p>
           <p>Text similarity ranks published exhibits from 0 to 1 using cosine similarity. It measures word overlap and carries no hiring probability.
             Evidence above comes from public exhibit text and technology fields.</p>
-          <p>Across {currentResult.documentCount} exhibits, IDF = ln((1 + exhibits) / (1 + exhibits containing the term)) + 1.
+          <p>TF-IDF across {currentResult.documentCount} exhibits, IDF = ln((1 + exhibits) / (1 + exhibits containing the term)) + 1.
             Weight = (1 + ln(term count)) × IDF. Cosine = dot product ÷ product of vector lengths.</p>
           <h4>Extracted terms and job description weights</h4>
           <div className={styles.table} tabIndex={0} role="region" aria-label="Term weights">

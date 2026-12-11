@@ -32,6 +32,7 @@ const prompts: Record<RoomId, [string, string]> = {
 };
 
 export function locationQuestions(room: RoomId, exhibit?: Exhibit) {
+  if (exhibit?.experience) return ["What did Mariya do at " + exhibit.summary + "?", "What professional experience is documented?"];
   if (!exhibit || exhibit.id === "welcome" || exhibit.id === "contact" || exhibit.id === "biography") return prompts[room];
   const title = exhibit.title;
   const question = room === "innovation" ? "What was " + title + " built with?"

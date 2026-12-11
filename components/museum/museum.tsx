@@ -8,14 +8,13 @@ import type { GuideResult, Tour, VisitState } from "./engine";
 import type { CuratorPlan, CuratorTarget } from "@/lib/curator-contract";
 import { curatedTours, knowledgeRoom, type CuratedTourId } from "@/lib/curator-exploration";
 import { CuratorGlyph } from "./knowledge-map";
-import { ProjectSearch, ProjectSearchEntry } from "./project-search-entry";
 import { CuratorMind } from "./curator-mind";
 import styles from "./museum.module.css";
 
 const startingVisit = { hall: "grand", room: "entrance", walls: {}, marked: 0, x: 0, z: 3.4, facing: 0 } satisfies VisitState;
-type Panel = "map" | "collection" | "controls" | "project-search" | Exhibit;
+type Panel = "map" | "collection" | "controls" | Exhibit;
 
-export function Museum({ name, exhibits, gallery, selected, guided, published, personalizedAvatar, premiumVoice }: {
+export function Museum({ name, exhibits, gallery, selected, guided, published, personalizedAvatar }: {
   name: string;
   exhibits: Exhibit[];
   gallery?: RoomId;
@@ -23,13 +22,11 @@ export function Museum({ name, exhibits, gallery, selected, guided, published, p
   guided?: { exhibit: Exhibit; inspect: boolean; marks: string[] };
   published: boolean;
   personalizedAvatar: boolean;
-  premiumVoice: boolean;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const curatorButton = useRef<HTMLButtonElement>(null);
   const tour = useRef<Tour | null>(null);
   const launchedGuide = useRef<string | undefined>(undefined);
-  const queuedProjectVisit = useRef<{ ids: string[]; inspect: boolean } | undefined>(undefined);
   const hasLinkedGuide = Boolean(guided);
   const itinerary = useRef<{ timer?: number; cancel: () => void } | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -227,12 +224,6 @@ export function Museum({ name, exhibits, gallery, selected, guided, published, p
     startGuide({ exhibitId: valid[0], inspect });
   }
 
-  function queueProjectVisit(ids: string[], inspect: boolean) {
-    queuedProjectVisit.current = { ids, inspect };
-    closePanel();
-  }
-
-  const visitQueuedProjects = useEffectEvent((ids: string[], inspect: boolean) => visitProjects(ids, inspect));
   const visitLinkedEvidence = useEffectEvent((target: NonNullable<typeof guided>) => {
     if (target.inspect) visitMatchEvidence(target.exhibit.id);
     else visitProjects([target.exhibit.id, ...target.marks.filter(id => id !== target.exhibit.id)], false);
@@ -242,12 +233,6 @@ export function Museum({ name, exhibits, gallery, selected, guided, published, p
     launchedGuide.current = guided.exhibit.id;
     visitLinkedEvidence(guided);
   }, [guided, status, visiblePanel]);
-  useEffect(() => {
-    const queued = queuedProjectVisit.current;
-    if (visiblePanel || !queued) return;
-    queuedProjectVisit.current = undefined;
-    visitQueuedProjects(queued.ids, queued.inspect);
-  }, [visiblePanel]);
 
   function markSection(room: RoomId) {
     const highlights = exhibits.filter(item => item.room === room && !item.tool).slice(0, 2);
@@ -380,7 +365,6 @@ export function Museum({ name, exhibits, gallery, selected, guided, published, p
               <button type="button" aria-label="Next wall page" disabled={activeWall.index + 1 === activeWall.pages}
                 onClick={() => { stopGuidance(); setPagingRoom(wallRoom); tour.current?.showPage(wallRoom, activeWall.index + 1); }}>?</button>
             </nav>}
-            {visit.room === "innovation" && <button type="button" onClick={() => setPanel("project-search")}>Intelligent Project Search</button>}
             {visit.room === "achievement" && <button type="button" onClick={() => { setRoomFilter("achievement"); setPanel("collection"); }}>
               Browse all certifications
             </button>}
@@ -422,7 +406,7 @@ export function Museum({ name, exhibits, gallery, selected, guided, published, p
         canTour={status === "ready" && !panel} onTour={startCuratedTour}
         onCategory={room => { stopGuidance(); markSection(room); startGuide({ section: room }); }}
         onPlan={applyCuratorPlan} onEvidence={id => startGuide({ exhibitId: id, inspect: true })}
-        premiumVoice={premiumVoice} onMatchEvidence={visitMatchEvidence} onVisitProjects={visitProjects} exhibits={exhibits} published={published} />
+        onMatchEvidence={visitMatchEvidence} exhibits={exhibits} published={published} />
       <dialog ref={dialog} className={styles.dialog} data-scenic={scenic || undefined} aria-labelledby="museum-dialog-title"
         onCancel={(event) => { event.preventDefault(); closePanel(); }}>
         <button type="button" className={styles.close} aria-label="Close dialog" onClick={closePanel}>×</button>
@@ -447,17 +431,16 @@ export function Museum({ name, exhibits, gallery, selected, guided, published, p
             Showing {visibleProjectFilter.technology} projects.{" "}
             <button type="button" onClick={() => setProjectFilter(undefined)}>Show all projects</button>
           </p>}
-          {roomFilter === "innovation" && <ProjectSearchEntry exhibits={exhibits} published={published} onVisit={queueProjectVisit} />}
+          {roomFilter === "innovation" && !visibleProjectFilter && !exhibits.some(item => item.experience) && <section className={styles.group}>
+            <h3>Professional Journey</h3><p>Professional experience exhibits will appear here once published.</p>
+          </section>}
           {roomFilter === "achievement" && <p>{filtered.length} published credentials, grouped by issuer.</p>}
           {groups.map((group) => <section key={group} className={styles.group}><h3>{group}</h3>
             <ul>{filtered.filter((exhibit) => (exhibit.group ?? "Exhibits") === group).map((exhibit) =>
               <li key={exhibit.id}><button type="button" onClick={() => setPanel(exhibit)}>{exhibit.title}</button></li>)}
             </ul></section>)}
-          {!filtered.length && <p>{visibleProjectFilter ? "No published projects match this technology." : "This gallery has no published exhibits yet."}</p>}
-        </>}
-        {panel === "project-search" && <>
-          <h2 id="museum-dialog-title">Intelligent Project Search</h2>
-          <ProjectSearch exhibits={exhibits} published={published} onVisit={queueProjectVisit} />
+          {!filtered.length && <p>{visibleProjectFilter ? "No published projects match this technology."
+            : roomFilter === "innovation" && !published ? "Published projects are temporarily unavailable." : "This gallery has no published exhibits yet."}</p>}
         </>}
         {panel === "controls" && <>
           <p className={styles.kicker}>Visitor guide</p><h2 id="museum-dialog-title">How to explore</h2>

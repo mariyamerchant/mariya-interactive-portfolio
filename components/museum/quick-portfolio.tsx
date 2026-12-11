@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { halls, rooms, type Exhibit, type RoomId } from "./layout";
-import { ProjectSearchEntry } from "./project-search-entry";
 import { JobMatcherEntry } from "./job-matcher-entry";
 import styles from "./quick-portfolio.module.css";
 
@@ -31,7 +30,6 @@ export function QuickPortfolio({ name, exhibits, gallery, published }: {
         <a href={portfolioDownload} download="Mariya-Merchant-Portfolio.pdf">Download portfolio PDF</a>
         {resume && <a href={resume.href}>Open r?sum?</a>}
         <Link href={tourUrl} prefetch={false}>Enter the 3D museum</Link>
-        <a href="#quick-project-search">Intelligent project search</a>
       </div>
     </header>
     <div className={styles.body}>
@@ -51,16 +49,20 @@ export function QuickPortfolio({ name, exhibits, gallery, published }: {
             if (!records.length && room.id !== "innovation") return null;
             return <section className={styles.gallery} id={`gallery-${room.id}`} key={room.id}>
               <h3>{room.name}</h3>
-              {room.id === "innovation" && <div id="quick-project-search">
-                <ProjectSearchEntry exhibits={exhibits} published={published} />
-              </div>}
+              {room.id === "innovation" && !published && <p role="status">Published projects are temporarily unavailable.</p>}
+              {(room.id === "innovation" ? [
+                { title: undefined, entries: records.filter(item => !item.experience) },
+                { title: "Professional Journey", entries: records.filter(item => item.experience) },
+              ] : [{ title: undefined, entries: records }]).map(({ title, entries }) => <section key={title ?? room.id}>
+              {title && <h3 id="professional-journey">{title}</h3>}
+              {title && !entries.length && <p>Professional experience exhibits will appear here once published.</p>}
               <div className={styles.catalog}>
-                {records.map(item => <article id={`quick-${item.id}`} key={item.id} data-tool={item.tool}>
+                {entries.map(item => <article id={`quick-${item.id}`} key={item.id} data-tool={item.tool}>
                   {item.group && item.group !== room.name && <p className={styles.category}>{item.group}</p>}
                   <h4>{item.title}</h4>
-                  {item.credentialPreview &&
+                  {(item.credentialPreview || item.image) &&
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img className={styles.credential} src={item.credentialPreview} alt={item.title + " credential"}
+                    <img className={styles.credential} src={item.credentialPreview ?? item.image} alt={item.credentialPreview ? item.title + " credential" : ""}
                       loading="lazy" decoding="async" referrerPolicy="no-referrer" />}
                   {item.summary && <p>{item.summary}</p>}
                   {item.copy && <p className={styles.copy}>{item.copy}</p>}
@@ -76,6 +78,7 @@ export function QuickPortfolio({ name, exhibits, gallery, published }: {
                   {item.tool && <Link className={styles.tourLink} prefetch={false} href={`/?view=3d&gallery=${room.id}&exhibit=${item.id}`}>Visit the exhibit in 3D</Link>}
                 </article>)}
               </div>
+              </section>)}
             </section>;
           })}
         </section>)}

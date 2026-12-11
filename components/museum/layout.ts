@@ -6,7 +6,7 @@ export const rooms = [
   { id: "entrance", name: "Welcome", hall: "grand", x: 0, z: 3.4, yaw: 0 },
   { id: "biography", name: "Biography & Education", hall: "grand", x: 2.8, z: 3.8, yaw: Math.PI },
   { id: "technology", name: "Skills & Technology", hall: "grand", x: -3.4, z: 4.55, yaw: Math.PI },
-  { id: "innovation", name: "Projects", hall: "grand", x: 1.16, z: -3.35, yaw: 0 },
+  { id: "innovation", name: "Projects", hall: "grand", x: 0, z: -2.65, yaw: 0 },
   { id: "achievement", name: "Certifications", hall: "grand", x: 4.82, z: -3.3, yaw: -Math.PI / 2 },
   { id: "literature", name: "Research & Writing", hall: "grand", x: -3.9, z: 0, yaw: Math.PI / 2 },
   { id: "exit", name: "Contact & Résumé", hall: "grand", x: 0.15, z: 4.55, yaw: Math.PI },
@@ -28,6 +28,7 @@ export type Exhibit = {
   related?: { id: string; title: string }[];
   facts?: string[];
   links?: { label: string; href: string }[];
+  experience?: { startedOn: string; endedOn?: string };
   projectSearch?: { tags: string[]; text: string[] };
   tool?: "matcher";
 };

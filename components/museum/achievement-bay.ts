@@ -318,7 +318,7 @@ export function buildAchievementBay(scene: T.Scene, room: T.Group, worldX: numbe
   localLights.add(spot, spot.target);
 
   return {
-    prop, paper: plaster, stone, wallSurface: burgundy,
+    prop, paper: plaster, stone, brass: gold, wallSurface: burgundy,
     projectLight(x: number, z: number) {
       const recessed = part(room, new T.CircleGeometry(0.052, 12), lampGlass, x, 5.402, z);
       recessed.rotation.x = Math.PI / 2;

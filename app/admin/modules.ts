@@ -55,6 +55,18 @@ export const modules = {
     { name: "project_url", label: "Live demonstration URL", kind: "url" },
     order,
   ] },
+  experience: { title: "Experience", icon: "\u25a4", description: "Manage the Professional Journey exhibits.", heading: "role", collection: "experience", fields: [
+    { name: "organization", label: "Organization", required: true },
+    { name: "role", label: "Role or designation", required: true },
+    { name: "employment_type", label: "Employment or internship type", required: true },
+    { name: "started_on", label: "Start date", kind: "date", required: true },
+    { name: "ended_on", label: "End date (leave blank for a current role)", kind: "date" },
+    { name: "description", label: "Description", kind: "long" },
+    { name: "responsibilities", label: "Responsibilities (one per line)", kind: "list" },
+    { name: "technology_stack", label: "Technologies and skills (one per line)", kind: "list" },
+    { name: "thumbnail_url", label: "Company thumbnail HTTPS URL", kind: "image" },
+    order,
+  ] },
   certifications: { title: "Certifications", icon: "🏅", description: "Manage coursework and verified credentials.", heading: "title", collection: "certifications", fields: [
     { name: "title", label: "Credential name", required: true },
     { name: "issuer", label: "Issuing organization", required: true },

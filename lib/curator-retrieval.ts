@@ -3,6 +3,7 @@ import { rooms, type Exhibit, type RoomId } from "@/components/museum/layout";
 import type { CuratorLocation, CuratorPlan } from "./curator-contract";
 
 const stop = new Set("a an and are about can could did do for give has have her how i in is it mariya merchant me of on open please show take tell that the their them these they this to use was what where which with would you".split(" "));
+const experienceQuery = /\b(professional journey|work experience|employment|internships?|worked|responsibilities)\b/i;
 const categories: Partial<Record<RoomId, RegExp>> = {
   innovation: /\b(projects?|built|case studies|demos?)\b/i,
   technology: /\b(skills?|tools?|technologies|technology|stack)\b/i,
@@ -37,8 +38,9 @@ export function retrieve(exhibits: Exhibit[], question: string, previous: string
   return exhibits.map(exhibit => {
     const title = words(exhibit.title);
     const tags = words([exhibit.group, ...technologies(exhibit), ...(exhibit.facts ?? [])].filter(Boolean).join(" "));
-    const body = words([exhibit.copy, exhibit.summary].filter(Boolean).join(" "));
-    let score = categories[exhibit.room]?.test(normalizedQuery) ? 5 : 0;
+    const body = words([exhibit.copy, exhibit.summary, ...(exhibit.sections?.find(section => section.title === "Responsibilities")?.items ?? [])].filter(Boolean).join(" "));
+    let score = exhibit.experience ? (experienceQuery.test(normalizedQuery) ? 9 : 0)
+      : (categories[exhibit.room]?.test(normalizedQuery) ? 5 : 0);
     for (const word of query) score += title.has(word) ? 9 : tags.has(word) ? 6 : body.has(word) ? 2 : 0;
     if (followup || score === 0) {
       for (const word of history) score += title.has(word) ? 2 : tags.has(word) ? 1 : 0;
@@ -56,6 +58,7 @@ export function brief(exhibit: Exhibit) {
   return {
     id: exhibit.id, title: exhibit.title, kind: exhibit.group?.slice(0, 70),
     summary: (exhibit.copy || exhibit.summary)?.slice(0, 185), facts: exhibit.facts?.filter(Boolean).slice(0, 3).map(fact => fact.slice(0, 110)),
+    ...(exhibit.experience && { organization: exhibit.summary, responsibilities: exhibit.sections?.find(section => section.title === "Responsibilities")?.items.slice(0, 3).map(item => item.slice(0, 110)) }),
     technologies: tools.length ? tools.slice(0, 10) : undefined, related: exhibit.related?.slice(0, 3).map(item => item.title),
   };
 }
@@ -115,7 +118,7 @@ export function runCuratorTools(
         } else if (call.name === "filter_projects" && "technology" in args && typeof args.technology === "string"
           && args.technology.length <= 80 && normalized(args.technology)) {
           const technology = normalized(args.technology);
-          const projects = exhibits.filter(item => item.room === "innovation" && technologies(item).some(tag => normalized(tag) === technology));
+          const projects = exhibits.filter(item => item.room === "innovation" && !item.experience && technologies(item).some(tag => normalized(tag) === technology));
           const ids = projects.map(item => item.id);
           const displayed = projects.slice(0, 6);
           for (const project of displayed) known.set(project.id, project);
